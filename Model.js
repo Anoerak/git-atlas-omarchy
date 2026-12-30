@@ -163,6 +163,50 @@ function lanes(value) {
   })
 }
 
+// The app writes a few kilobytes and every list is capped below; a file past this is not a feed.
+var FEED_MAX_BYTES = 4 * 1024 * 1024
+
+// What runs once the path is in $p: only a regular file, never past FEED_MAX_BYTES by more than one byte, and `timeout` ends a stalled
+// read. A file of any size, an endless device or a pipe nobody writes to cannot fill or hold up the shell. It holds no single quote.
+var FEED_READ_BODY = '[ -f "$p" ] || exit 3; exec timeout 2 head -c ' + (FEED_MAX_BYTES + 1) + ' -- "$p"'
+
+/// The command that reads the feed. The path is an argument, never part of the script.
+function feedReadCommand(path) {
+  return ["sh", "-c", 'p=$1; ' + FEED_READ_BODY, "sh", String(path)]
+}
+
+/// The same read as one line for a shell that expands the path itself (the Plasma widget): `pathWord` is a shell word, quoted already.
+function feedReadLine(pathWord) {
+  return "p=" + pathWord + "; " + FEED_READ_BODY
+}
+
+/// The feed that command printed, given its size in bytes and its text: null when it was too big or is not a feed.
+function readFeed(bytes, raw) {
+  if (typeof bytes !== "number" || bytes > FEED_MAX_BYTES) return null
+  return parseFeed(raw)
+}
+
+/// The bytes a string takes in UTF-8: a lone half of a surrogate pair takes three, as it does when it is encoded.
+function utf8Length(text) {
+  var bytes = 0
+  for (var i = 0; i < text.length; i++) {
+    var code = text.charCodeAt(i)
+    if (code < 0x80) bytes += 1
+    else if (code < 0x800) bytes += 2
+    else if (code >= 0xd800 && code < 0xdc00 && i + 1 < text.length && text.charCodeAt(i + 1) >= 0xdc00 && text.charCodeAt(i + 1) < 0xe000) {
+      bytes += 4
+      i++
+    } else bytes += 3
+  }
+  return bytes
+}
+
+/// readFeed for a reader that gets the text and not the bytes (the Plasma widget and the GNOME extension).
+function readFeedText(text) {
+  if (typeof text !== "string" || text.length > FEED_MAX_BYTES) return null
+  return readFeed(utf8Length(text), text)
+}
+
 /// The feed as the views read it, or null when the text is not a feed this widget knows (another version, not JSON).
 function parseFeed(raw) {
   var data
@@ -621,7 +665,8 @@ function fileMenu(file, repoItem) {
 }
 
 var exported = {
-  parseFeed: parseFeed, isLive: isLive, barState: barState, tooltip: tooltip, ago: ago, pickRepo: pickRepo, badge: badge,
+  parseFeed: parseFeed, feedReadCommand: feedReadCommand, feedReadLine: feedReadLine, readFeed: readFeed, readFeedText: readFeedText, utf8Length: utf8Length,
+  FEED_MAX_BYTES: FEED_MAX_BYTES, isLive: isLive, barState: barState, tooltip: tooltip, ago: ago, pickRepo: pickRepo, badge: badge,
   checksWords: checksWords, checksIcon: checksIcon, reviewWords: reviewWords, reasonWords: reasonWords, pullTips: pullTips, commitTips: commitTips, threadTips: threadTips, activityTips: activityTips, leadView: leadView, elapsedText: elapsedText, operationView: operationView, segmentStates: segmentStates, continueArgs: continueArgs, abortArgs: abortArgs,
   statusLine: statusLine, commitReason: commitReason, groupedFiles: groupedFiles, gv: gv, stageArgs: stageArgs,
   commitArgs: commitArgs, threadArgs: threadArgs, noticeArgs: noticeArgs, plainArgs: plainArgs, startArgs: startArgs, activityArgs: activityArgs,
