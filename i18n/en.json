@@ -1,0 +1,30 @@
+{
+  "{count} review asked": {
+    "one": "{count} review asked",
+    "other": "{count} reviews asked"
+  },
+  "{count} pull request failing": {
+    "one": "{count} pull request failing",
+    "other": "{count} pull requests failing"
+  },
+  "{count} thing needs you": {
+    "one": "{count} thing needs you",
+    "other": "{count} things need you"
+  },
+  "{count} file in conflict": {
+    "one": "{count} file in conflict",
+    "other": "{count} files in conflict"
+  },
+  "{count} file in conflict.": {
+    "one": "{count} file in conflict.",
+    "other": "{count} files in conflict."
+  },
+  "{count} review request": {
+    "one": "{count} review request",
+    "other": "{count} review requests"
+  },
+  "{count} change": {
+    "one": "{count} change",
+    "other": "{count} changes"
+  }
+}
