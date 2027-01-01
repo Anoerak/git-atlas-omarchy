@@ -449,10 +449,19 @@ function baseName(path) {
   return at < 0 ? path : path.slice(at + 1)
 }
 
+// A whole sentence for each operation, under git's name for it: the word does not slot into every language.
+var OPERATION_WORDS = {
+  merge: { title: n_("A merge is in progress"), proceed: n_("Continue the merge"), abort: n_("Abort merge"), hint: n_("Abort the merge. Git Atlas asks first.") },
+  rebase: { title: n_("A rebase is in progress"), proceed: n_("Continue the rebase"), abort: n_("Abort rebase"), hint: n_("Abort the rebase. Git Atlas asks first.") },
+  "cherry-pick": { title: n_("A cherry-pick is in progress"), proceed: n_("Continue the cherry-pick"), abort: n_("Abort cherry-pick"), hint: n_("Abort the cherry-pick. Git Atlas asks first.") },
+  revert: { title: n_("A revert is in progress"), proceed: n_("Continue the revert"), abort: n_("Abort revert"), hint: n_("Abort the revert. Git Atlas asks first.") }
+}
+
 /// What the card shows for the operation git is stopped in, in the repository it shows, cut to sizes the card can hold; null when
 /// nothing is stopped there. The steps come as segments for a rebase of up to 40 steps and as one bar beyond that.
 function operationView(feed, repoItem) {
-  if (!feed || !repoItem || !repoItem.operation) return null
+  if (!feed || !repoItem || !Object.prototype.hasOwnProperty.call(OPERATION_WORDS, repoItem.operation)) return null
+  var words = OPERATION_WORDS[repoItem.operation]
   var body = {}
   for (var i = 0; i < feed.activities.length; i++) {
     var item = feed.activities[i]
@@ -472,7 +481,10 @@ function operationView(feed, repoItem) {
   if (stuck) parts.push(tr("Resolve them in your editor, then stage them."))
   return {
     kind: repoItem.operation,
-    title: tr("A {kind} is in progress", { kind: repoItem.operation }),
+    title: tr(words.title),
+    continueTip: tr(words.proceed),
+    abortLabel: tr(words.abort),
+    abortTip: tr(words.hint),
     repoPath: repoItem.path,
     step: step,
     total: total,

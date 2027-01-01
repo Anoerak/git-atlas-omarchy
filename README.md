@@ -22,13 +22,14 @@ Keys in the card: arrows or `j` and `k` move, `h` and `l` or Tab change tab, `1`
 
 ## Install
 
-1. Install the app. On Arch and Omarchy on x86_64, download the package from the [releases](https://github.com/Anoerak/git-atlas/releases) and run `sudo pacman -U git-atlas-<version>-x86_64.pkg.tar.zst`. On aarch64 (Arch Linux ARM, Omarchy on a Mac) the releases hold no Arch package; build one from the recipe of the release tag, here 1.0.0:
+1. Install the app. On Arch and Omarchy, download the package for your machine, `x86_64` or `aarch64` (Arch Linux ARM, Omarchy on a Mac), from the [releases](https://github.com/Anoerak/git-atlas/releases). The release page and the [Downloads page](https://anoerak.github.io/git-atlas/downloads.html) show the SHA-256 checksum of each file; check the file against it, then install it:
 
    ```
-   mkdir git-atlas-build && cd git-atlas-build
-   curl -LO https://raw.githubusercontent.com/Anoerak/git-atlas/linux-v1.1.0/apps/linux/packaging/aur/PKGBUILD
-   makepkg -si
+   echo '<checksum>  git-atlas-<version>-<arch>.pkg.tar.zst' | sha256sum -c
+   sudo pacman -U git-atlas-<version>-<arch>.pkg.tar.zst
    ```
+
+   The packages are not signed, so the checksum is the check. Releases up to 1.1.0 hold no package for aarch64.
 2. Add the plugin and put it on the bar:
 
    ```

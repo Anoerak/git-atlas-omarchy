@@ -202,15 +202,15 @@ Rectangle {
           text: Model.tr("Continue")
           enabled: !!root.view && root.view.canContinue
           opacity: enabled ? 1 : 0.45
-          tip: enabled ? Model.tr("Continue the {kind}", { kind: root.view ? root.view.kind : "" }) : Model.tr("Resolve the files in conflict first")
+          tip: enabled ? root.view.continueTip : Model.tr("Resolve the files in conflict first")
           onClicked: root.continueRequested()
         }
         Chip {
           objectName: "operationAbort"
           strong: true
           tint: pal.alert
-          text: Model.tr("Abort {kind}", { kind: root.view ? root.view.kind : "" })
-          tip: Model.tr("Abort the {kind}. Git Atlas asks first.", { kind: root.view ? root.view.kind : "" })
+          text: root.view ? root.view.abortLabel : ""
+          tip: root.view ? root.view.abortTip : ""
           onClicked: root.abortRequested()
         }
       }
